@@ -122,7 +122,7 @@ for b in ub:
     if p < 0.01 / 44: flags.append(str(b))
 res["W4c"] = dict(folds=fold_info, overall_coverage=overall, bootstrap90=ci, in_rule_0_85_0_95=bool(.85 <= overall <= .95), n_benchmarks_tested=len(ub),
                   bonferroni_level=0.01 / 44, flagged_benchmarks=flags, per_benchmark=tab, all_folds_converged=all(v["converged"] for v in fold_info.values()),
-                  epoch_loo_coverage_0_9=float(ev["calibration"].iloc[0].get("coverage_0.9_loo", np.nan)) if hasattr(ev.get("calibration"), "iloc") else None)
+                  epoch_loo_coverage_0_9=float(ev["calibration"].loc[ev["calibration"]["benchmark"] == "OVERALL"].iloc[0]["coverage_0.9_loo"]) if hasattr(ev.get("calibration"), "iloc") else None)
 # ---- verdict inputs
 rej = res["W4b"]["rejected"]
 res["C2_inputs"] = dict(rejected_checks=rej, coverage_ok=res["W4c"]["in_rule_0_85_0_95"], flagged_benchmarks=flags,
