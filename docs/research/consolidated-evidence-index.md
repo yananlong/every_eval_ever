@@ -1117,17 +1117,42 @@ Decision: retain only if predictive / calibration gains justify complexity.
 
 ### Stage D: robustness model
 
-Formalize admissible specification set.
+After the Stage A support preflight and Stage B baseline, test H3 on one declared EEE capability domain. The [public ECI benchmark-selection study](eci-prior-fit-checks/experiment-plan.md#m11a-anchor-sensitivity-block-wa-exploratory-no-gate-revision-log-r28) has already fitted 82 deletion scenarios. Its EEE mirror retains Epoch's matrix, and the EEE-only attempt lacked the original inclusion and anchor support. The EEE pilot therefore starts with a new portfolio and support check, not another broad public ECI sweep.
 
-Deliverables:
+The design adapts two disclosed lab practices. [Anthropic](https://assets.claude.com/27d60918d218125e7504bc7354c4b4626ec56b11.pdf#page=38) drops a random fifth of benchmarks, refits and re-pins anchors, reporting absolute positions and local differences from previous releases. [OpenAI](https://deploymentsafety.openai.com/gpt-6-2-astra-sol/capabilities-on-tracked-categories) groups versions with shared tasks for weighting and resampling. [Google DeepMind](https://deepmind-media.storage.googleapis.com/gemini/gemini_4_safety_report.pdf#page=76) reports bootstrap refits for GCI v1 and uses the revised GCI v2 in a [material-capability-change assessment](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf#page=13). Their private data, fit details and decision thresholds do not validate or calibrate an EEE index.
 
-- specification stability;
-- specification rank ranges within a fixed comparison cohort;
-- top-k specification shares, with inferential probabilities added only under a validated probability model;
-- leave-family-out sensitivities;
-- future-update backtest.
+#### Target and support preflight
 
-Decision: retain a descriptive sensitivity view when it helps users assess construction-dependent conclusions, and add a predictive stability label only if the future-update backtest supports it.
+Freeze the domain, score snapshot and hashes, model configurations, metrics, evaluation settings, benchmark versions, source lineage, comparison cohort, common portfolio weights and primary model pair before examining pilot outcomes. Fix a decision-relevant gap margin, tie and abstention rules, minimum support and tolerable sensitivity; their numerical values are not yet chosen. Mark the study exploratory, including any comparison chosen after viewing ECI results.
+
+For each intervention, the primary descriptive outcome is the number of sampled portfolios in which the posterior-median gap for the named pair reverses sign relative to the full portfolio. Report ties, unsupported cases, changes relative to the practical margin, and named family deletions separately. A reversal shows sensitivity under that perturbation; no reversal describes only the scenarios that could be evaluated. Before fitting, check that the groups can affect the comparison, both methods can be evaluated and can each plausibly win, and missing outcomes and abstentions are counted. If the test cannot discriminate, revise the panel or report a descriptive analysis without a robustness verdict.
+
+Build an overlap map for shared items or templates, benchmark lineage, parent/slice relationships, evaluator or rubric, and copied upstream runs. Select one representative per near-duplicate cluster for the primary panel when feasible. Deduplicate retained evidence or specify a justified dependence or weighting model: dropping related versions together does not remove duplication from the retained likelihood. Prespecify alternative groupings for uncertain links. Check metric and protocol compatibility, effective independent counts, model-by-benchmark connectivity, anchor and bridge support, saturation and the directly measured target weight. If support is inadequate, report the gap and acquire crossed measurements before estimating a general score.
+
+Analyze two interventions separately:
+
+1. **Withdraw evidence for a fixed target.** Hide a group's observations from fitting but keep its tasks and weights in the portfolio target. Estimating the omitted contribution requires external calibration or a declared prediction model with joint uncertainty. Otherwise withhold the full-portfolio score or give justified bounds and report unsupported weight. A prediction is not a new independent observation.
+2. **Change the portfolio.** Remove the group from the target and renormalize retained weights using a frozen rule. Report the new coverage and interpretation. Common units or anchors do not by themselves make the changed construct equivalent to the original.
+
+#### Scenario design and analysis
+
+Compare the family-balanced observed-score baseline with one identified Bayesian measurement model on the same panel and under the same information constraints. For fixed-target withdrawal, the observed baseline may yield bounds or abstain where removed values are needed. Label any Bayesian estimate of the missing contribution as model-based, and distinguish an ECI-like latent score from a weighted portfolio score.
+
+For at least five overlap groups, let the drop size be `max(1, floor(0.20 * number_of_groups + 0.5))`. Draw up to 20 distinct group subsets uniformly without replacement from the possible subsets of that size; enumerate them all if fewer than 20 exist. Use separate seeds for scenario selection and fitting. Also prespecify a small set of whole-family deletions independently of the observed rankings. A family deletion removes any overlap group touching that family; record spillover into other families and its weight. If fewer than five groups are available, use named deletions and report random-drop sensitivity as unassessed. This pilot checks feasibility and cannot provide precise tail quantiles. Choose any larger scenario count from the decision's required precision and compute budget before scaling up.
+
+For the full panel and each retained basket, refit the same Bayesian likelihood, prior construction and preprocessing using observed evidence, re-estimating learned parameters unless external calibration is explicitly fixed. Check prior predictive behavior, posterior predictive residuals, divergences, effective sample sizes and convergence. For an identified ECI-like latent model, align each joint draw to the same prespecified anchors only when bridge support and anchor separation are adequate. Record reversed or near-zero separation, prior-dominated scores and extrapolation. Alignment fixes a reporting scale; measurement invariance requires a separate check.
+
+For each evaluable basket, report each named model's posterior median and 90% credible interval, its paired gap to the fixed comparator computed within each joint draw, and the posterior probability that the gap exceeds the chosen margin. Show absolute positions and local gaps separately. Keep the model cohort and tie rules fixed; mark unsupported models instead of silently changing the comparison set.
+
+Alongside the full-panel result, show targeted deletions and the range of basket-level posterior medians, gap summaries and decision changes. These ranges describe the specified deletion design; credible intervals remain conditional on one basket. Do not pool draws or pair independent refits to manufacture a posterior for the change across baskets without a justified joint model. Report scenario-selection Monte Carlo uncertainty separately from posterior sampling uncertainty when the scenario count supports it.
+
+Save the input and overlap-map digests, scenario manifest, cohort and weights, priors, sampler configuration, per-attempt seeds, diagnostics, fit status, measured coverage and joint draws or reproducible equivalents. Count every planned scenario, including failures, caps, skips, disconnected graphs and prior-only comparisons; preserve original failures and technical retries. Time a representative fit and budget the pilot, retries and storage before scaling it up.
+
+#### Decision and validation
+
+Proceed with the Bayesian pilot when the baseline and challenger have a common supported panel and declared success, failure and abstention rules. Otherwise revise the panel or use the observed baseline with explicit missingness. Expose any material change and its evidence or portfolio intervention. A robustness claim requires the margin and acceptable reversal and missing-case rules to be fixed before the relevant outcomes; a stable score can still arise from a misspecified model.
+
+For predictive claims, hide test outcomes from preprocessing, fitting, calibration and tuning, and test separately on held-out model families, source lineages or future observations appropriate to the claim. A wholly new benchmark needs a declared calibration or prediction route. Compare PKPS and low-rank matrix completion at matched evidence and budgets, nesting donor selection and tuning inside the training split. Predictions remain distinguishable from direct scores. A future-update stability label requires a separate backtest. Trend, acceleration and threshold applications additionally require versioned scales, release-date and model-selection rules, bridge and invariance checks, and validation against a relevant external outcome.
 
 ### Stage E: temporal linking
 

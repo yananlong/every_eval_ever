@@ -1,6 +1,6 @@
 # Execution Bridge
 
-This file tells an engineer what to build and run. Formulas and rules are in the "Methods Specification" section of experiment-plan.md (M1 to M14); block fields are in run-blocks.json.
+This file records the original execution instructions. Formulas and rules are in the "Methods Specification" section of experiment-plan.md (M1 to M14); block fields are in run-blocks.json. W3's recorded SBC-named outputs are posterior-region recovery screens, not formal posterior SBC (M13). W6's historical "adequate" label is a selection result, and a complete-fold comparison requires converged fits (M14). Consult the tracker before rerunning any block.
 
 ## Setup (once, before W1 and W2)
 
