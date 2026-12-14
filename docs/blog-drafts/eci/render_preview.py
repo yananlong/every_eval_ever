@@ -108,6 +108,9 @@ for b in blocks:
     elif bs.startswith("## "):
         h = bs[3:].strip()
         html_out.append(f'<h2 id="{kid(h)}">{inline(h)}</h2>')
+    elif all(line.lstrip().startswith("- ") for line in bs.splitlines()):
+        items = "".join(f"<li>{inline(line.lstrip()[2:].strip())}</li>" for line in bs.splitlines())
+        html_out.append(f"<ul>{items}</ul>")
     else:
         html_out.append(f"<p>{inline(' '.join(bs.splitlines()))}</p>")
 
@@ -222,6 +225,8 @@ aside.sidebar {{ width: 100%; order: 1; display: flex; flex-direction: column; g
 .prose h2 {{ font-size: 1.875rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: .5rem; line-height: 1.3; }}
 .prose h3 {{ font-size: 1.5rem; font-weight: 600; margin-top: 2rem; margin-bottom: .75rem; line-height: 1.35; }}
 .prose p {{ margin: 0 0 1.25rem; color: var(--fg); }}
+.prose ul {{ margin: 0 0 1.25rem; padding-left: 1.5rem; color: var(--fg); }}
+.prose li {{ margin-bottom: .5rem; }}
 .prose strong {{ color: var(--fg); font-weight: 600; }}
 .prose code {{ background-color: var(--bg-surface); color: var(--fg); padding: .125rem .375rem; border-radius: .25rem; font-size: .875em; }}
 .prose pre {{ background-color: #0f0f11; color: #e4e4e7; padding: 1.25rem; border-radius: .5rem; overflow-x: auto; margin: 1.5rem 0; border: 1px solid var(--border); }}
