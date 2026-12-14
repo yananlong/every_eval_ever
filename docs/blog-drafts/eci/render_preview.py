@@ -5,7 +5,7 @@ paragraphs with links, bold, italics and one kind of footnote, raw HTML blocks (
 through), and the {% raw %} Liquid tags. Site styles are restated from _includes/head.html
 and _layouts/post.html of the site repository; no script or stylesheet is loaded from it.
 
-Usage: uv run --no-project python render_preview.py <post.md> <out.html>
+Usage: python3 -I md2preview.py <post.md> <out.html>
 """
 import datetime as dt
 import html
@@ -28,6 +28,7 @@ title = fm_value("title")
 date = dt.date.fromisoformat(fm_value("date"))
 description = fm_value("description")
 image = fm_value("image")
+wide = fm_value("wide").lower() == "true"
 authors = re.findall(r"-\s*name:\s*\"([^\"]+)\"", fm_txt)
 tags = re.findall(r"^\s+-\s*\"([^\"]+)\"\s*$", fm_txt, re.M)
 
@@ -129,7 +130,15 @@ authors_html = "".join(
     for i, a in enumerate(authors))
 tags_html = "".join(f'<span class="post-tag">{html.escape(t)}</span>' for t in tags)
 date_str = date.strftime("%B ") + str(date.day) + date.strftime(", %Y")
+banner_html = (
+    f'<div class="banner-placeholder">Banner image not made yet (front matter: {html.escape(image)})</div>\n'
+    if image
+    else ""
+)
 
+aside_w_lg = "15rem" if wide else "18rem"
+aside_w_xl = "16rem" if wide else "20rem"
+col_gap_lg = "2rem" if wide else "3rem"
 PAGE = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -201,11 +210,11 @@ article.post {{ padding: 5rem 2rem; background-color: var(--bg); }}
 .main-col {{ flex: 1; min-width: 0; order: 2; }}
 aside.sidebar {{ width: 100%; order: 1; display: flex; flex-direction: column; gap: 1.5rem; }}
 @media (min-width: 1024px) {{
-  .columns {{ flex-direction: row; }}
+  .columns {{ flex-direction: row; gap: {col_gap_lg}; }}
   .main-col {{ order: 1; }}
-  aside.sidebar {{ order: 2; width: 18rem; position: sticky; top: 6rem; align-self: flex-start; }}
+  aside.sidebar {{ order: 2; width: {aside_w_lg}; position: sticky; top: 6rem; align-self: flex-start; }}
 }}
-@media (min-width: 1280px) {{ aside.sidebar {{ width: 20rem; }} }}
+@media (min-width: 1280px) {{ aside.sidebar {{ width: {aside_w_xl}; }} }}
 .sidebar-card {{ padding: 1.25rem; border: 1px solid var(--border); background-color: var(--bg-subtle); }}
 .sidebar-card h3 {{ font-family: 'IBM Plex Mono', monospace; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-subtle); margin-bottom: 1rem; }}
 #toc a {{ display: block; padding: 3px 8px; font-size: .8rem; line-height: 1.4; border-left: 2px solid transparent; color: var(--fg-subtle); text-decoration: none; border-radius: 0 2px 2px 0; }}
@@ -263,8 +272,7 @@ footer.site-footer .inner {{ max-width: 80rem; margin: 0 auto; display: flex; ju
 <article class="post"><div class="wrap">
 <header class="post-header">
 <a class="back" href="#">&larr; Back to Blog</a>
-<div class="banner-placeholder">Banner image not made yet (front matter: {html.escape(image)})</div>
-<h1 class="post-title">{html.escape(title)}</h1>
+{banner_html}<h1 class="post-title">{html.escape(title)}</h1>
 <div class="post-meta"><div class="post-authors-line">{authors_html}</div><time datetime="{date.isoformat()}">{date_str}</time></div>
 <div class="post-tags">{tags_html}</div>
 </header>
