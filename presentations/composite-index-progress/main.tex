@@ -1,0 +1,95 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\definecolor{ink}{HTML}{182536}
+\definecolor{muted}{HTML}{536274}
+\definecolor{blue}{HTML}{257DE0}
+\definecolor{orange}{HTML}{E76624}
+\definecolor{green}{HTML}{17865E}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{frametitle}{\vspace{2mm}\insertframetitle\par\vspace{1mm}}
+\setbeamertemplate{footline}{\hspace*{8mm}\color{muted}\fontsize{6.5}{8}\selectfont Eval Cards \quad Composite index progress\hfill\insertframenumber\,/\,\inserttotalframenumber\hspace*{8mm}\vspace{3mm}}
+\newcommand{\smallsource}[1]{\vspace{1mm}{\color{muted}\fontsize{6.8}{8}\selectfont #1\par}}
+\newcommand{\post}{\href{https://github.com/yananlong/evaleval.github.io/blob/07ca7cd14d0e242de77c9ac1404c0aa0f7733a72/_posts/2026-12-14-eci-prior-fit-checks.md}{ECI audit blog draft}}
+\newcommand{\study}{\href{https://github.com/yananlong/every_eval_ever/tree/8e236ee7ee70097e41fd15ed8a1710f9744b1cb5/docs/research/eci-prior-fit-checks}{study record}}
+\graphicspath{{figures/}}
+
+\begin{document}
+\begin{frame}[plain]
+  \vspace*{13mm}
+  {\color{blue}\large\bfseries EVAL CARDS \quad RESEARCH UPDATE}\par\vspace{6mm}
+  {\fontsize{29}{33}\selectfont\bfseries The composite index\\[1mm]and the limits of ECI}\par\vspace{6mm}
+  {\large Evidence from a Bayesian audit and model extensions}\par\vspace{10mm}
+  {\color{muted}\normalsize Five-minute progress update}
+\end{frame}
+
+\begin{frame}{ECI combines benchmark scores into one scale}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.50\textwidth}
+\vspace{1mm}
+Epoch's Bayesian model estimates one latent capability for each model, alongside benchmark difficulty, slope and noise.\par\vspace{5mm}
+The audit refits \textbf{2,879 scores} from \textbf{256 models} across \textbf{57 benchmarks}.\par\vspace{5mm}
+The model's 90\% predictive intervals cover \textbf{89.8\%} of 2,704 held-out scores.
+\end{column}
+\begin{column}{0.44\textwidth}
+\vspace{4mm}
+{\color{blue}\fontsize{40}{44}\selectfont\bfseries 89.8\%}\par\vspace{2mm}
+{\large held-out score coverage}\par\vspace{6mm}
+\color{muted}Good pooled coverage is useful, but it does not establish that the full model captures the structure of the data.
+\end{column}
+\end{columns}
+\smallsource{Source: \post; 13 November 2026 snapshot. Five-fold predictive intervals for held-out scores.}
+\end{frame}
+
+\begin{frame}{The baseline leaves systematic structure in the residuals}
+\centering
+\includegraphics[width=0.93\textwidth,height=0.53\textheight,keepaspectratio]{eci_fig02_p0_baseline.pdf}\par
+\vspace{1mm}
+\raggedright
+\textbf{Correlation, curve shape and lab-by-benchmark checks} fall outside the converged model-generated replicates.\par
+\smallsource{Original blog Fig. 2, baseline F0: grey = simulated replicates, coloured dot = observed statistic. Adjusted tail probability 0.0053. The simulation and power checks have convergence limitations.}
+\end{frame}
+
+\begin{frame}{Prior choice matters most for weaker models}
+\centering
+\includegraphics[width=0.92\textwidth,height=0.54\textheight,keepaspectratio]{eci_fig04_prior_shift.pdf}\par
+\raggedright
+\vspace{1mm}
+Below ECI 100, alternative capability priors raise scores by \textbf{14.0--17.2 points on average}; the frontier moves at most \textbf{1.68 points}.\par
+\smallsource{Original blog Fig. 4: \textcolor{blue}{blue = normal P8}, \textcolor{orange}{orange = hierarchical normal P9}. Left: 254 non-anchor models; right: 20 frontier models on a separate vertical scale.}
+\end{frame}
+
+\begin{frame}{Developer offsets improve held-out prediction}
+\centering
+\includegraphics[width=0.93\textwidth,height=0.52\textheight,keepaspectratio]{eci_fig02_f2_dev_offsets.pdf}\par
+\vspace{1mm}
+\raggedright
+\textbf{F2} adds partially pooled developer-by-benchmark offsets and gains \textbf{+167.1 held-out ELPD} (SE 20.1; five converged folds). The lab check improves, but shape and correlation still fail.\par
+\smallsource{Original blog Fig. 2, F2: grey = simulated replicates, coloured dot = observed statistic. W6 selection and replay are incomplete; the formal SBC / adoption gate is not shown as passed. \study}
+\end{frame}
+
+\begin{frame}{Progress and the next validation step}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.47\textwidth}
+{\color{blue}\large\bfseries Completed}\par\vspace{3mm}
+Reproduced the baseline and checked held-out predictions.\par\vspace{3mm}
+Added residual and prior checks and an exploratory, one-seed benchmark-drop probe; P3 remains unresolved.\par\vspace{3mm}
+Tested developer offsets with a predictive gain.
+\end{column}
+\begin{column}{0.47\textwidth}
+{\color{green}\large\bfseries Next}\par\vspace{3mm}
+Develop an EEE index that reports domain profiles and the evidence behind each score.\par\vspace{3mm}
+Test candidate models on held-out and independent reports, including uncertainty and construction sensitivity.\par\vspace{3mm}
+Use a single scalar only where validation supports it.
+\end{column}
+\end{columns}
+\smallsource{The EEE composite is a proposal, not a deployed or validated replacement. Sources: \post; \study.}
+\end{frame}
+\end{document}
