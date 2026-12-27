@@ -1073,7 +1073,9 @@ Each estimator extension should justify its complexity against the simpler versi
 
 ### Stage A: EDA and identifiability
 
-Deliverables:
+Pin the EEE/Eval Cards snapshot and build a protocol-compatible panel for a provisional overall score and domain profile. Reconcile exact model versions and deployments, benchmark releases and slices, metrics and evaluation settings. Trace each report to the underlying run and flag copies, independent reports and unresolved provenance. The November ECI panel is the diagnostic reference for Stage C. The EEE panel needs its own support assessment.
+
+Deliverables
 
 - grain map;
 - repeated-result distributions;
@@ -1086,38 +1088,83 @@ Deliverables:
 - baseline aggregation sensitivity;
 - temporal linkability graph.
 
-Decision: whether Candidate 1, 2, and 3 are estimable.
+Freeze the eligible domains, benchmark families, comparison cohort and primary comparison before viewing rankings. Measure connectivity, directly observed target weight, support by performance band and the overlap that could distinguish capability, developer, lineage and protocol effects. Record exclusions and unsupported cells at the same grain as the score target. These checks determine which baselines can be reported and which effects can be estimated.
 
 ### Stage B: baseline composite
 
-Implement transparent Version 0.
+Implement Version 0 for supported EEE domains and the declared overall portfolio. Let $p_{mb}$ denote the expected performance proportion for model $m$ on benchmark $b$ under its specified evaluation protocol. Use scores on a common, interpretable proportion scale. Let $B_{df}$ be the eligible benchmark set in family $f$ within domain $d$, $F_d$ the families in the domain, and $D$ the declared domains. Freeze family assignments and weights.
 
-Deliverables:
+$$
+P_{md} = \frac{100}{|F_d|} \sum_{f\in F_d} \frac{1}{|B_{df}|} \sum_{b\in B_{df}} p_{mb},
+\qquad P_m = \frac{1}{|D|} \sum_{d\in D} P_{md}.
+$$
 
-- per-capability aggregate;
+The domain and overall scores give expected protocol performance on a 0–100 scale for the named portfolios, with equal weight across families within domains and equal weight across domains overall. Use eligible directly measured scores for the baseline. For incomplete portfolios, report observed target weight and defensible bounds or abstain. Additional observed-only summaries require the retained portfolio and weights to be shown explicitly. For a supported model-based challenger, calculate the same targets in each joint posterior draw and expose the weight supported by modeling assumptions.
+
+Deliverables
+
+- supported overall and domain estimates, with evidence beside each estimate;
 - evidence primitive fields;
 - construction sensitivity and, where justified, separately labelled cluster-resampling inference;
 - validation suite;
 - card rendering mock.
 
-Decision: does a simple model already solve most of the product problem?
+Use Version 0 as the comparison point for the measurement repairs. Retain raw report access and explicit support and abstention rules for each score.
 
-### Stage C: evidence model
+### Stage C: measurement and evidence model
 
-Implement Version 1 only where replication permits.
+The ECI audit found persistent curve-shape and residual-dependence failures after adding developer or family offsets and a boundary-mass component. Good marginal held-out coverage can coexist with those failures. Prior sensitivity concentrated at the low end and also appeared in the sparse-mask pilot. Benchmark deletions or a two-model scale moved some comparisons, and the ceiling and clipping audit exposed uneven benchmark screening. Use these findings to set the order of model and score checks. [ECI experiment plan and recorded deviations](eci-prior-fit-checks/experiment-plan.md) · [Research report](comp_indices.md)
 
-Deliverables:
+#### Structural repair screen
 
-- source / setup heterogeneity estimates;
-- held-out-report prediction;
-- interval calibration;
-- ablation against Version 0.
+Run the five-arm exploratory screen on the same pinned November ECI panel and W4 folds. Use the same processed November scores and observation clipping for every arm. Each arm uses the screen's regularized control and the same eligible developer-by-benchmark offsets. Compare with published Epoch and earlier W7 fits only as historical context for the screen. [Screen implementation](eci-prior-fit-checks/code/runs/repair_pilot.py)
 
-Decision: retain only if predictive / calibration gains justify complexity.
+For model $m$ and benchmark $b$, let $g_m\sim N(0,1)$ be general capability and $h_{m,d(b)}$ a partially pooled offset for an eligible taxonomy domain. The term $u_{j(m),b}$ is the offset for an eligible developer-by-benchmark cell, and $v_{m,t(b)}$ is a partially pooled effect for a model and its benchmark's declared testlet. The benchmark intercept is $\alpha_b$, its slope is $\exp(\beta_b)>0$, and $\kappa_b>0$ is its Beta concentration. Offset terms outside their eligible sets are zero. The likelihood uses a sigmoid mean clipped to $[10^{-6},1-10^{-6}]$ for numerical stability.
+
+$$
+x_{mb}=g_m+h_{m,d(b)},\qquad
+\eta_{mb}=\alpha_b+\exp(\beta_b) f_b(x_{mb})+u_{j(m),b}+\lambda_b v_{m,t(b)},
+$$
+
+$$
+\mu_{mb}=\operatorname{clip}\bigl(\operatorname{logit}^{-1}(\eta_{mb}),10^{-6},1-10^{-6}\bigr),\qquad
+y_{mb}\sim\operatorname{Beta}\bigl(\mu_{mb}\kappa_b,(1-\mu_{mb})\kappa_b\bigr).
+$$
+
+The scalar arm sets both domain and testlet effects to zero and uses $f_b(x)=x$. The domain arm adds $h$. The testlet and curved arms each extend the domain arm, adding the testlet term or the monotone curve, respectively. The combined arm uses both additions. Testlet pairs use unit loadings and larger groups fix the first loading at $+1$, with signed loadings for the remaining benchmarks. The curve smooths changes between four positive slopes at $-1,0,1$, with geometric mean slope one and $f_b(0)=0$. These choices set orientation and regularize the fit. Use recovery to establish which domain and testlet effects the panel can distinguish.
+
+Compare pointwise held-out log predictive score, score error, predictive interval coverage and width on matched W4 rows. Report differences with uncertainty, calibration by benchmark and performance stratum, all fold failures and the keys that supported each comparison. Estimate preprocessing or tuning choices inside training data whenever they depend on outcomes. W4 tests interpolation by withholding 2,704 cells from models with at least six rows on the same panel used for diagnosis. Follow it with whole-family or lineage holdouts where a training-only calibration route exists.
+
+#### Fit and recovery
+
+For the control and each converged candidate carried forward, draw 199 datasets from that model's own fitted posterior predictive distribution on the frozen observation pattern. Refit that model to every replicate using its original preprocessing and convergence rules. Recompute the original checks for curve shape (T1), local dependence (T2), dispersion (T3), time drift (T4), developer-by-benchmark offsets (T5), boundary mass (T6) and per-model fit (T7). Use each model's own refitted reference and report max-T adjustment at the historical 0.01 screening level, effect sizes and residual graphics. Keep counts for caps, failed refits and exclusions, and test whether failures select particular draws or datasets. A reference with fewer than 150 converged refits is interim. [Original check definitions and calibration](eci-prior-fit-checks/experiment-plan.md#m5-check-statistics-t1-to-t7)
+
+Inspect signed residual correlations and their uncertainties within and across declared testlets and domains. T2 uses squared Fisher-transformed correlations, so it loses the direction. Plant positive and negative dependencies, domain tradeoffs, developer or protocol offsets, nonlinear curves and endpoint effects under the actual overlap pattern. Test whether the fits recover the generating expected scores, pairwise gaps and effects, and whether the checks detect practically important misses. Where unit-loading pairs leave material negative dependence, evaluate an identifiable signed alternative on the same simulations and a fresh holdout. Use observed overlap and simulations to distinguish plausible capability structure from method effects. Fit explicit source and setup heterogeneity only where crossed independent runs support it.
+
+Before calling a repair adequate, require credible refit diagnostics and recovery, acceptable held-out calibration and predictive performance, and residual discrepancies within prespecified tolerances. Assess the sensitivity of each check to the planted misses before interpreting a pass. After the raw-score experiment and robustness checks, test the frozen procedure on protocol-compatible independent EEE runs or a later snapshot with enough support. Report overlap losses and uncertainty at the domain, cohort and pair level.
+
+#### Raw-score ceilings, saturation and quality
+
+Make this a distinct experiment after the processed-score screen. Return to raw, protocol-verified values on a pinned panel. For verified success counts $k_{mb}$ out of $n_{mb}$, use a beta-binomial with mean proportion $p_{mb}$ and benchmark concentration $\phi_b$.
+
+$$
+ p_{mb}=L_b+(U_b-L_b)\operatorname{logit}^{-1}(\eta_{mb}),\qquad
+ k_{mb}\sim\operatorname{BetaBinomial}\bigl(n_{mb},p_{mb}\phi_b,(1-p_{mb})\phi_b\bigr).
+$$
+
+Here $L_b<U_b$ are the mean curve's lower and upper asymptotes. For continuous aggregate proportions, use an interior likelihood with a mechanism for documented rounding or a point-mass component for genuine endpoints. Record endpoint semantics and denominator provenance. Use a count likelihood only for verified numerators and denominators.
+
+Compare documented fixed asymptotes, uncertain asymptotes with regularizing priors informed by protocol and prior-predictive checks, and a reference using the valid metric range. Constrain uncertain asymptotes to that range and compare priors concentrated near documented limits with broader priors. Inspect how much the data distinguish asymptotes from slope and precision. Use matched raw-score outcomes to compare held-out prediction, boundary calibration and effects on score gaps. Apply the same candidate-specific checking principle as in the structural screen, with endpoint and dispersion checks appropriate to each likelihood.
+
+Freeze review criteria for construct, protocol and scorer quality. Track unknown quality separately and audit eligibility near screening thresholds. Screen discrimination separately in declared frontier and legacy cohorts, accounting for tied scores, test size and shared items. Compare the effects of keeping, grouping or excluding flagged families, and measure lost direct weight and connectivity. Retain legacy evidence where it supports a declared lower-range target and clears that target's quality checks. Use screening to guide checks of actual held-out discrimination and residuals.
+
+#### Low-end and score support
+
+Refit under plausible weak, regularizing and partially pooled capability priors. Check prior and posterior predictions, shifts relative to interval widths, domain and overall score coverage and comparison changes for low-performing, sparse and frontier strata. Check how much legacy evidence is lost through screening. Treat unstable and prior-dominated coordinates as insufficiently supported. Keep the reported portfolio scale on expected protocol performance. If a linked latent scale is needed later, use a broadly supported reference cohort with overlap and invariance checks, and stress-test deletion of bridges and changes in reference composition.
 
 ### Stage D: robustness model
 
-After the Stage A support preflight and Stage B baseline, test H3 on one declared EEE capability domain. The [public ECI benchmark-selection study](eci-prior-fit-checks/experiment-plan.md#m11a-anchor-sensitivity-block-wa-exploratory-no-gate-revision-log-r28) has already fitted 82 deletion scenarios. Its EEE mirror retains Epoch's matrix, and the EEE-only attempt lacked the original inclusion and anchor support. The EEE pilot therefore starts with a new portfolio and support check, not another broad public ECI sweep.
+After the Stage A support preflight and Stage B baseline, test H3 on one declared EEE capability domain. Bring a Stage C challenger into the comparison once its measurement checks and the common support preflight permit it. The public ECI benchmark-selection study fitted 82 deletion scenarios. Its EEE mirror retains Epoch's matrix, and the EEE-only attempt lacked the original inclusion and anchor support. Use a new EEE portfolio with audited support. [Public ECI benchmark-selection study](eci-prior-fit-checks/experiment-plan.md#m11a-anchor-sensitivity-block-wa-exploratory-no-gate-revision-log-r28)
 
 The design adapts two disclosed lab practices. [Anthropic](https://assets.claude.com/27d60918d218125e7504bc7354c4b4626ec56b11.pdf#page=38) drops a random fifth of benchmarks, refits and re-pins anchors, reporting absolute positions and local differences from previous releases. [OpenAI](https://deploymentsafety.openai.com/gpt-6-2-astra-sol/capabilities-on-tracked-categories) groups versions with shared tasks for weighting and resampling. [Google DeepMind](https://deepmind-media.storage.googleapis.com/gemini/gemini_4_safety_report.pdf#page=76) reports bootstrap refits for GCI v1 and uses the revised GCI v2 in a [material-capability-change assessment](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf#page=13). Their private data, fit details and decision thresholds do not validate or calibrate an EEE index.
 
@@ -1140,7 +1187,9 @@ Compare the family-balanced observed-score baseline with one identified Bayesian
 
 For at least five overlap groups, let the drop size be `max(1, floor(0.20 * number_of_groups + 0.5))`. Draw up to 20 distinct group subsets uniformly without replacement from the possible subsets of that size; enumerate them all if fewer than 20 exist. Use separate seeds for scenario selection and fitting. Also prespecify a small set of whole-family deletions independently of the observed rankings. A family deletion removes any overlap group touching that family; record spillover into other families and its weight. If fewer than five groups are available, use named deletions and report random-drop sensitivity as unassessed. This pilot checks feasibility and cannot provide precise tail quantiles. Choose any larger scenario count from the decision's required precision and compute budget before scaling up.
 
-For the full panel and each retained basket, refit the same Bayesian likelihood, prior construction and preprocessing using observed evidence, re-estimating learned parameters unless external calibration is explicitly fixed. Check prior predictive behavior, posterior predictive residuals, divergences, effective sample sizes and convergence. For an identified ECI-like latent model, align each joint draw to the same prespecified anchors only when bridge support and anchor separation are adequate. Record reversed or near-zero separation, prior-dominated scores and extrapolation. Alignment fixes a reporting scale; measurement invariance requires a separate check.
+Include targeted source-lineage and benchmark deletions where they can probe provenance and bridge sensitivity. Report resulting losses of coverage and common support alongside any movement in pairwise gaps or probabilities.
+
+For the full panel and each retained basket, refit the same Bayesian likelihood, prior construction and preprocessing using observed evidence, re-estimating learned parameters unless external calibration is explicitly fixed. Check prior predictive behavior, posterior predictive residuals, divergences, effective sample sizes and convergence. Record direct target weight, connectivity, prior-dominated scores and extrapolation. The portfolio scale follows the target weights and protocol units in Stage B. If a separately reported latent scale is linked, use the same prespecified broad reference cohort and verify bridge support and measurement invariance in every relevant scenario.
 
 For each evaluable basket, report each named model's posterior median and 90% credible interval, its paired gap to the fixed comparator computed within each joint draw, and the posterior probability that the gap exceeds the chosen margin. Show absolute positions and local gaps separately. Keep the model cohort and tie rules fixed; mark unsupported models instead of silently changing the comparison set.
 
@@ -1152,7 +1201,7 @@ Save the input and overlap-map digests, scenario manifest, cohort and weights, p
 
 Proceed with the Bayesian pilot when the baseline and challenger have a common supported panel and declared success, failure and abstention rules. Otherwise revise the panel or use the observed baseline with explicit missingness. Expose any material change and its evidence or portfolio intervention. A robustness claim requires the margin and acceptable reversal and missing-case rules to be fixed before the relevant outcomes; a stable score can still arise from a misspecified model.
 
-For predictive claims, hide test outcomes from preprocessing, fitting, calibration and tuning, and test separately on held-out model families, source lineages or future observations appropriate to the claim. A wholly new benchmark needs a declared calibration or prediction route. Compare PKPS and low-rank matrix completion at matched evidence and budgets, nesting donor selection and tuning inside the training split. Predictions remain distinguishable from direct scores. A future-update stability label requires a separate backtest. Trend, acceleration and threshold applications additionally require versioned scales, release-date and model-selection rules, bridge and invariance checks, and validation against a relevant external outcome.
+For predictive claims, hide test outcomes from preprocessing, fitting, calibration and tuning, and test separately on held-out model families, source lineages or future observations appropriate to the claim. A wholly new benchmark needs a declared calibration or prediction route. A future-update stability label requires a separate backtest. Trend, acceleration and threshold applications additionally require versioned scales, release-date and model-selection rules, bridge and invariance checks, and validation against a relevant external outcome.
 
 ### Stage E: temporal linking
 
@@ -1167,6 +1216,12 @@ Deliverables:
 - historical backtest.
 
 Decision: whether historical continuity can be supported for any capability.
+
+### Later evidence-budget pilot
+
+Start once the measurement repairs support the 0–100 expected-performance targets in Stage B. Freeze a panel with at least three independent, protocol-compatible benchmark families per evaluated model-by-domain cell. In each cell, reveal zero, one and two families using nested, outcome-blind masks. Hold at least one additional family out at all three budgets for paired evaluation on common outcomes. With zero revealed families, the target model may still have evidence in its other domains and other training models may have evidence in the target domain. Run a separate whole-domain evidence withdrawal across the fitting cohort to assess transfer with fixed target weights. Prespecify the external calibration or metadata-based prediction route for that case and count abstentions where the route is unavailable.
+
+Compare direct sparse fitting, PKPS and low-rank completion with matched information, including donor, reference and auxiliary-data costs. Include a separate arm for newly vetted independent EEE evidence. Nest tuning and donor selection inside training splits. Report common-support loss, prediction and interval coverage, score and decision errors, measured target weight and abstentions by budget. Keep predictions visibly identified and use independent EEE runs or later observations to confirm any claimed evidence saving.
 
 ## UI principles
 
@@ -1277,18 +1332,7 @@ The consolidated index should remain an **interpretive layer over reported evide
 
 ## Immediate next decision
 
-Before choosing an estimator, run the EDA / identifiability stage against a pinned EEE/Eval Cards snapshot.
-
-The two decisive questions are:
-
-1. Is repeated-report / cross-source overlap sufficient to support an evidence-aware measurement model?
-2. How much do model-level conclusions change under defensible benchmark-family and aggregation choices?
-
-If the answer to (1) is no, retain transparent evidence counts rather than force latent source effects.
-
-If the answer to (2) is yes, robustness must remain a first-class displayed field rather than a supplementary analysis.
-
-If temporal overlap is also strong, Candidate 3 becomes a serious follow-on project.
+Freeze the EEE scoring panel and publish the supported overall and domain baselines with their coverage and abstentions. Use the pinned November screen to decide which structural candidates earn full refit checks, then run the separate raw-score ceiling and quality experiment. Decide whether a supported candidate improves measurement and preserves meaningful pairwise conclusions across prior choices and lineage or portfolio deletions. Where the panel or the repair falls short, report the affected score, comparison or missing support. Report the baseline wherever direct evidence supports it. Defer further imputation until the measurement repairs are credible on the intended targets.
 
 ## Review status
 
@@ -1299,4 +1343,4 @@ Current research assessment:
 - Dynamically Linked Capability Index: high-upside, high-risk temporal extension.
 - Novelty status: an integration hypothesis narrowed by direct prior art, with no first-of-kind claim established.
 - Evidence status: literature-grounded design constraints alongside exploratory EEE hypotheses, with a source-level methodology, numerical and figure-reading ledger dated 2026-10-07.
-- Required next step: pinned-snapshot EDA and closest-work comparisons focused on provenance-aware aggregation, interval targets, local ranking reliability, selected coverage and aggregate-versus-item-level scale linking.
+- Required next step is a supported EEE scoring baseline and diagnosis-led measurement repair, followed by independent confirmation and a matched evidence-budget pilot when the targets are credible.
