@@ -1,8 +1,8 @@
 # Composite capability indices: research status and next experiments
 
-**Updated 28 December 2026.** This report covers the EEE composite-index work on pinned snapshots. The latest inventory in this report is from 19 December; the current fit and calibration status snapshot below was read at 20:34 UTC on 28 December. Results are exploratory unless explicitly stated otherwise.
+**Updated 28 December 2026.** This report covers the EEE composite-index work on pinned snapshots. The latest inventory in this report is from 19 December; the current fit and calibration status snapshot below was read at 20:38 UTC on 28 December. Results are exploratory unless explicitly stated otherwise.
 
-**Main finding.** More observed scores improved reconstruction of Epoch’s index in the nested pilot. In the converged endpoint-likelihood pilot, 24 selected fits covered all five folds; benchmark-specific adjustment (L3) led each fold and gained 27.85 ELPD over L1. The new boundary refits give L0 a max-T adjusted T6 p-value of 0.033 at 180 converged refits, while L1 and L3 remain interim at 72 and 111 of 199. A flexible-curve arm adds a provisional 80.64 ELPD over L3, but one fold misses the sampling gate. These results support follow-up observation models, not a validated composite index. Neither domain study found enough comparable measurements for its proposed ranking. The next decision is whether a refreshed EEE crosswalk can support a fair comparison of a simple family-balanced average, a latent scalar and a capability profile.
+**Main finding.** More observed scores improved reconstruction of Epoch’s index in the nested pilot. In the converged endpoint-likelihood pilot, 24 selected fits covered all five folds; benchmark-specific adjustment (L3) led each fold and gained 27.85 ELPD over L1. The new boundary refits give L0 a max-T adjusted T6 p-value of 0.033 at 180 converged refits, while L1 and L3 remain interim at 72 and 112 of 199. A flexible-curve arm adds a provisional 80.64 ELPD over L3, but one fold misses the sampling gate. These results support follow-up observation models, not a validated composite index. Neither domain study found enough comparable measurements for its proposed ranking. The next decision is whether a refreshed EEE crosswalk can support a fair comparison of a simple family-balanced average, a latent scalar and a capability profile.
 
 ## Goal and research questions
 
@@ -111,13 +111,13 @@ A raw-count audit found explicit success and attempt counts for 14 CadEval cells
 
 ### Refit-calibrated boundary discrepancy checks
 
-**Snapshot at 20:34 UTC, 28 December 2026.** The raw posterior predictive statistic uses 8,000 draws from each selected full-panel posterior. The observed statistic used for the refit calibration is computed from 400 evenly spaced joint draws across the four chains, so small differences between those two T6 columns are expected. The adjusted p-value uses the max-T reference across T1–T7 and only converged own-model refits.
+**Snapshot at 20:38 UTC, 28 December 2026.** The raw posterior predictive statistic uses 8,000 draws from each selected full-panel posterior. The observed statistic used for the refit calibration is computed from 400 evenly spaced joint draws across the four chains, so small differences between those two T6 columns are expected. The adjusted p-value uses the max-T reference across T1–T7 and only converged own-model refits.
 
 | Arm | Raw T6 (tail exceedances / 8,000) | 400-draw observed T6 | Converged / 199 (completed) | Max-T adjusted p(T6) | Status |
 | --- | ---: | ---: | ---: | ---: | --- |
 | L0 | 39.762 (0 / 8,000) | 39.507 | 180 / 199 (199 completed) | 0.033 | Target reached; 19 refits did not converge |
 | L1 | 9.510 (5 / 8,000) | 9.775 | 72 / 199 (79 completed) | 0.151 | Interim; below 150 converged |
-| L3 | 0.792 (4,442 / 8,000) | 0.732 | 111 / 199 (130 completed) | 0.634 | Interim; below 150 converged |
+| L3 | 0.792 (4,442 / 8,000) | 0.732 | 112 / 199 (132 completed) | 0.637 | Interim; below 150 converged |
 
 L2 has a raw PPC summary but no refit-calibration run. The raw tail areas are in-sample PPC quantities, not the refit-calibrated p-values. L3’s interim max-T adjusted values for T1 and T2 are 0.018 and 0.009, so its reduced T6 alone does not clear the other residual checks. The queue status files showed L1 and L3 still running, with no recorded errors or orphan worker locks. Do not treat their current p-values as final. Calibration notes also warn that the failed-fit selection tests are exploratory and unadjusted, and that nominal binomial intervals assume independent replicates.
 
